@@ -97,3 +97,10 @@ worker/results.reset-*/
 /.local-checkpoints/
 /tmp/
 /output/
+
+# Local provider bundle and generated QA runs
+/downloads/BDGCE-Laptop2-provider.zip
+/evidence/qa-fix/
+/evidence/final-reset/
+/evidence/cpu-benchmark/
+/evidence/test-summary.json

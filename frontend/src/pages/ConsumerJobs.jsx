@@ -10,6 +10,7 @@ import Alert from "../components/Alert";
 import Spinner from "../components/Spinner";
 
 import StatusBadge from "../components/StatusBadge";
+import { demoView, slotName } from "../demoView";
 
 export default function ConsumerJobs() {
   const [params] = useSearchParams();
@@ -83,7 +84,7 @@ export default function ConsumerJobs() {
                 <span className="job-task">{job.taskType === "matrix_multiply" ? "Matrix multiplication" : job.taskType || "Job"}</span>
                 <StatusBadge status={job.status} />
               </div>
-              <div className="job-gpu">{job.gpuId?.gpuModel || "Awaiting assignment"}</div>
+              <div className="job-gpu">{slotName(job.gpuId, job.spec?.executionMode) || "Awaiting assignment"}</div>
               <div className="job-meta">
                 <span>{job.status === "DRAFT" ? "Awaiting quote" : job.protocol === "real" ? `${job.escrowAmountWei} wei (test ETH)` : `₹${job.price}`}</span>
                 <span>{new Date(job.createdAt).toLocaleDateString()}</span>
@@ -104,7 +105,7 @@ export default function ConsumerJobs() {
               <StatusBadge status={selected.status} />
             </div>
             <div className="detail-row"><span>Task Type</span><span>{selected.taskType || "—"}</span></div>
-            <div className="detail-row"><span>GPU</span><span>{selected.gpuId?.gpuModel || "Pending"} {selected.gpuId?.gpuMemory ? `(${selected.gpuId.gpuMemory}GB)` : ""}</span></div>
+            <div className="detail-row"><span>{demoView ? "Worker" : "GPU"}</span><span>{slotName(selected.gpuId, selected.spec?.executionMode) || "Pending"} {selected.gpuId?.gpuMemory ? `(${selected.gpuId.gpuMemory}GB)` : ""}</span></div>
             {selected.protocol !== "real" && <div className="detail-row"><span>Price</span><span>₹{selected.price}</span></div>}
             <div className="detail-row"><span>Created</span><span>{new Date(selected.createdAt).toLocaleString()}</span></div>
             {selected.completedAt && (
@@ -158,12 +159,12 @@ export default function ConsumerJobs() {
             {/* Status-specific notices */}
             {selected.status === "QUEUED" && (
               <div className="form-notice" style={{ marginTop: 12 }}>
-                <span>Job is queued. The scheduler will assign a GPU automatically.</span>
+                <span>{demoView ? "Job is queued. The scheduler will assign a worker automatically." : "Job is queued. The scheduler will assign a GPU automatically."}</span>
               </div>
             )}
             {selected.status === "ASSIGNED" && (
               <div className="form-notice" style={{ marginTop: 12 }}>
-                <span>GPU assigned. Waiting for the worker to pick up this job.</span>
+                <span>{demoView ? "Worker assigned. Waiting for it to pick up this job." : "GPU assigned. Waiting for the worker to pick up this job."}</span>
               </div>
             )}
             {selected.status === "RUNNING" && (

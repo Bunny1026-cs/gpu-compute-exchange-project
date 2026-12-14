@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Brand from "./Brand";
+import { demoView } from "../demoView";
 
 export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
@@ -12,7 +13,7 @@ export default function Navbar() {
     {isAuthenticated ? <>
       <nav className="workspace-nav" aria-label="Workspace">
         <NavLink end to={root}>Dashboard</NavLink>
-        {provider && <NavLink to="/provider/gpus">My GPUs</NavLink>}
+        {provider && <NavLink to="/provider/gpus">{demoView ? "My workers" : "My GPUs"}</NavLink>}
         <NavLink to={root + "/jobs"}>Jobs</NavLink>
       </nav>
       <div className="account-nav"><span className="account-name">{user.name}<small>{provider ? "Provider" : "Consumer"}</small></span>

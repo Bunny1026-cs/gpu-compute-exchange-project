@@ -17,6 +17,7 @@ import ComputeJobActions from "../components/ComputeJobActions";
 import Alert from "../components/Alert";
 import ScriptForm from "../components/ScriptForm";
 import Spinner from "../components/Spinner";
+import { demoView, slotName } from "../demoView";
 
 export default function ConsumerDashboard() {
   const { user } = useAuth();
@@ -122,24 +123,24 @@ export default function ConsumerDashboard() {
         <section className="dash-section">
           <h2 className="section-label">New compute job</h2>
           <p style={{ color: "var(--muted)", fontSize: "0.85rem", marginBottom: 20 }}>
-            Specify your requirements. The scheduler will automatically select the best compatible GPU.
+            {demoView ? "The scheduler assigns an available worker when you fund the job." : "Specify your requirements. The scheduler will automatically select the best compatible GPU."}
           </p>
 
           {jobSuccess && <ComputeJobActions job={jobSuccess} consumer refresh={async () => setJobSuccess((await jobAPI.get(jobSuccess._id)).data)} />}
       <Alert type="error" message={jobError} onClose={() => setJobError("")} />
 
-          <label>Workload<select aria-label="Workload" className="form-input" value={workload} onChange={e=>setWorkload(e.target.value)}>
+          {!demoView && <label>Workload<select aria-label="Workload" className="form-input" value={workload} onChange={e=>setWorkload(e.target.value)}>
             <option value="matrix">Verified matrix multiplication</option><option value="script">Python batch script</option>
-          </select></label>
+          </select></label>}
           {workload==="script" ? (config ? <ScriptForm cpuEnabled={config.cpuBatchEnabled} created={setJobSuccess}/> : <Spinner text="Loading runtime profiles…" />) : <form onSubmit={handleSubmit} className="job-form">
-            <p className="workload-mode">{!config ? "Loading execution configuration..." : config.executionMode === "real_cpu_test" ? "CPU development test (not GPU execution)" : "Real CUDA GPU execution"} - Matrix multiplication</p>
+            <p className="workload-mode">{!config ? "Loading execution configuration..." : demoView ? "Verified matrix multiplication" : config.executionMode === "real_cpu_test" ? "CPU development test (not GPU execution) - Matrix multiplication" : "Real CUDA GPU execution - Matrix multiplication"}</p>
             <div className="form-row">
               <div className="form-group"><label className="form-label" htmlFor="size">Matrix size (2-1024)</label><input className="form-input" id="size" name="size" type="number" min="2" max="1024" value={jobForm.size} onChange={handleChange} required /></div>
               <div className="form-group"><label className="form-label" htmlFor="seed">Seed</label><input className="form-input" id="seed" name="seed" type="number" min="0" max="2147483647" value={jobForm.seed} onChange={handleChange} required /></div>
             </div>
             <div className="form-group"><label className="form-label" htmlFor="reservedMinutes">Reserved minutes (1-10)</label><input className="form-input" id="reservedMinutes" name="reservedMinutes" type="number" min="1" max="10" value={jobForm.reservedMinutes} onChange={handleChange} required /></div>
             <p className="rate-note">{config ? `Reservation rate · ${config.rateWeiPerMinute} wei/min in local test ETH` : "Retrieving reservation rate…"}</p>
-            <div className="form-notice">
+            {!demoView && <><div className="form-notice">
               <strong>GPU Requirements (optional)</strong>
             </div>
 
@@ -156,6 +157,7 @@ export default function ConsumerDashboard() {
               </div>
             </div>
 
+            </>}
             <p className="form-hint">Submission fixes the workload. Review the escrow quote before funding.</p>
 
             <button className="btn btn-primary btn-full" type="submit" disabled={submitting}>
@@ -167,19 +169,19 @@ export default function ConsumerDashboard() {
         {/* ── GPU Marketplace (informational) ── */}
         <section className="dash-section">
           <div className="section-header">
-            <h2 className="section-label">Available GPUs</h2>
+            <h2 className="section-label">{demoView ? "Available workers" : "Available GPUs"}</h2>
             <button className="btn btn-ghost btn-sm" onClick={fetchGPUs} disabled={gpusLoading}>Refresh</button>
           </div>
           <p style={{ color: "var(--muted)", fontSize: "0.82rem", marginBottom: 16 }}>
             Online workers currently accepting reservations.
           </p>
 
-          {gpusLoading && <Spinner text="Loading GPUs…" />}
+          {gpusLoading && <Spinner text={demoView ? "Loading workers…" : "Loading GPUs…"} />}
           {gpusError  && <Alert type="error" message={gpusError} />}
 
           {!gpusLoading && !gpusError && gpus.length === 0 && (
             <div className="empty-state" style={{ padding: "30px 0" }}>
-              <p>No GPUs available right now.</p>
+              <p>{demoView ? "No workers available right now." : "No GPUs available right now."}</p>
             </div>
           )}
 
@@ -187,7 +189,7 @@ export default function ConsumerDashboard() {
             {gpus.map((gpu) => (
               <div key={gpu._id} className="gpu-card" style={{ cursor: "default" }}>
                 <div className="gpu-card-header">
-                  <span className="gpu-model">{gpu.gpuModel}</span>
+                  <span className="gpu-model">{slotName(gpu)}</span>
                   <span className={`gpu-badge ${gpu.availability && gpu.status === "ACTIVE" ? "available" : "unavailable"}`}>
                     {gpu.status === "BUSY" ? "Busy" : gpu.availability ? "Available" : "Unavailable"}
                   </span>

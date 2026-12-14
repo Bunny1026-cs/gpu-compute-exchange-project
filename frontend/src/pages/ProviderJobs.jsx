@@ -10,6 +10,7 @@ import Alert from "../components/Alert";
 import Spinner from "../components/Spinner";
 
 import StatusBadge from "../components/StatusBadge";
+import { demoView, slotName } from "../demoView";
 
 export default function ProviderJobs() {
   const [jobs, setJobs]   = useState([]);
@@ -30,7 +31,7 @@ export default function ProviderJobs() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1 className="page-title">Jobs on My GPUs</h1>
+        <h1 className="page-title">{demoView ? "Jobs on my workers" : "Jobs on My GPUs"}</h1>
         <div style={{ display: "flex", gap: 12 }}>
           <Link to="/provider" className="btn btn-ghost btn-sm">← Dashboard</Link>
           <button className="btn btn-ghost btn-sm" onClick={fetchJobs} disabled={loading}>↻ Refresh</button>
@@ -42,7 +43,7 @@ export default function ProviderJobs() {
 
       {!loading && !error && jobs.length === 0 && (
         <div className="empty-state">
-          <p>No jobs submitted for your GPUs yet.</p>
+          <p>{demoView ? "No jobs submitted for your workers yet." : "No jobs submitted for your GPUs yet."}</p>
           <p className="empty-hint">Jobs will appear here once consumers submit them.</p>
         </div>
       )}
@@ -72,7 +73,7 @@ export default function ProviderJobs() {
               <span className="job-task">{job.taskType === "matrix_multiply" ? "Matrix multiplication" : job.taskType || "Job"}</span>
               <StatusBadge status={job.status} />
             </div>
-            <div className="job-gpu">{job.gpuId?.gpuModel || "Awaiting assignment"} {job.gpuId?.gpuMemory ? `(${job.gpuId.gpuMemory}GB)` : ""}</div>
+            <div className="job-gpu">{slotName(job.gpuId, job.spec?.executionMode) || "Awaiting assignment"} {job.gpuId?.gpuMemory ? `(${job.gpuId.gpuMemory}GB)` : ""}</div>
             <div className="job-meta">
               <span>Consumer: {job.consumerId?.name || "—"}</span>
               <span>{job.protocol === "real" ? `${job.escrowAmountWei} wei (test ETH)` : `₹${job.price}`}</span>

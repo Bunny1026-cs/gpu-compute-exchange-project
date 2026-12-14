@@ -11,6 +11,7 @@ import { PairAgent, DeviceSettings } from "../components/AgentSettings";
 import WorkerSetup from "../components/WorkerSetup";
 import Alert from "../components/Alert";
 import Spinner from "../components/Spinner";
+import { demoView, slotName } from "../demoView";
 
 const EMPTY_FORM = { gpuModel: "", gpuMemory: "", cudaVersion: "", pricePerHour: "", availability: true, status: "ACTIVE" };
 // P0-4: BUSY is set only by the scheduler/worker lifecycle, never by providers.
@@ -107,12 +108,12 @@ export default function ProviderDashboard() {
       <Alert type="success" message={success} onClose={() => setSuccess("")} />
       <Alert type="error"   message={error}   onClose={() => setError("")} />
 
-      <PairAgent />
+      {!demoView && <PairAgent />}
       {/* Stats strip */}
       {!loading && !error && <div className="stats-row">
         <div className="stat-card">
           <div className="stat-value">{gpus.length}</div>
-          <div className="stat-label">Registered GPUs</div>
+          <div className="stat-label">{demoView ? "Registered workers" : "Registered GPUs"}</div>
         </div>
         <div className="stat-card">
           <div className="stat-value">{gpus.filter(g => g.online && g.availability && g.status === "ACTIVE").length}</div>
@@ -125,19 +126,19 @@ export default function ProviderDashboard() {
       </div>}
 
       <div className="section-header">
-        <h2 className="section-label">My GPUs</h2>
+        <h2 className="section-label">{demoView ? "My workers" : "My GPUs"}</h2>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-ghost btn-sm" onClick={fetchMyGPUs} disabled={loading}>↻ Refresh</button>
-          <button className="btn btn-primary btn-sm" onClick={openNew}>+ Register GPU</button>
+          {!demoView && <button className="btn btn-primary btn-sm" onClick={openNew}>+ Register GPU</button>}
         </div>
       </div>
 
-      {loading && <Spinner text="Loading your GPUs…" />}
+      {loading && <Spinner text={demoView ? "Loading your workers…" : "Loading your GPUs…"} />}
 
       {!loading && !error && gpus.length === 0 && (
         <div className="empty-state">
-          <p>No GPUs registered yet.</p>
-          <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={openNew}>Register Your First GPU</button>
+          <p>{demoView ? "No workers registered yet." : "No GPUs registered yet."}</p>
+          {!demoView && <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={openNew}>Register Your First GPU</button>}
         </div>
       )}
 
@@ -146,7 +147,7 @@ export default function ProviderDashboard() {
         {gpus.map((gpu) => (
           <div key={gpu._id} data-slot-id={gpu._id} className="gpu-card provider-gpu">
             <div className="gpu-card-header">
-              <span className="gpu-model">{gpu.gpuModel}</span>
+              <span className="gpu-model">{slotName(gpu)}</span>
               <span className={`gpu-badge ${gpu.availability ? "available" : "unavailable"}`}>
                 {gpu.availability ? "Listed" : "Unlisted"}
               </span>
@@ -155,9 +156,9 @@ export default function ProviderDashboard() {
               {gpu.executionMode === "real_gpu" && <><span>{gpu.gpuMemory} GB</span><span>CUDA {gpu.cudaVersion}</span></>}
               <span>Slot status · {gpu.status}</span>
             </div>
-            {gpu.agentId ? <DeviceSettings gpu={gpu} refresh={fetchMyGPUs} /> : <WorkerSetup gpu={gpu} refresh={fetchMyGPUs} />}
+            {demoView ? <p>{gpu.online ? "Worker online" : "Worker offline"}</p> : gpu.agentId ? <DeviceSettings gpu={gpu} refresh={fetchMyGPUs} /> : <WorkerSetup gpu={gpu} refresh={fetchMyGPUs} />}
 
-            {!gpu.agentId && <div className="gpu-actions">
+            {!demoView && !gpu.agentId && <div className="gpu-actions">
               <button disabled={gpu.status === "BUSY"} className="btn btn-ghost btn-xs" onClick={() => openEdit(gpu)}>Edit</button>
               <button className="btn btn-ghost btn-xs" onClick={() => toggleAvailability(gpu)}
                 disabled={gpu.status === "BUSY"} title={gpu.status === "BUSY" ? "Locked while a job is assigned or running" : undefined}>
